@@ -509,7 +509,6 @@ impl Point {
     /// let point = Point::read_from(file, &Format::new(1).unwrap()).unwrap();
     /// ```
     pub fn read_from<R: Read>(mut read: R, format: &Format) -> Result<Point> {
-        use crate::utils;
         use byteorder::{LittleEndian, ReadBytesExt};
 
         let mut point = Point::default();
@@ -543,7 +542,7 @@ impl Point {
                     point.color = Some(Color::new(red, green, blue));
                 }
                 Field::Nir => {
-                    point.nir = utils::some_or_none_if_zero(read.read_u16::<LittleEndian>()?);
+                    point.nir = Some(read.read_u16::<LittleEndian>()?);
                 }
                 Field::Waveform => point.waveform = Some(Waveform::read_from(&mut read)?),
                 Field::ExtraBytes => {
@@ -1007,6 +1006,9 @@ mod tests {
                     }
                     if format.has_waveform {
                         point.waveform = Some(Waveform::default());
+                    }
+                    if format.has_nir {
+                        point.nir = Some(0);
                     }
                     let mut cursor = Cursor::new(Vec::new());
                     point.write_to(&mut cursor, &format).unwrap();
