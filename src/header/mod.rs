@@ -173,9 +173,11 @@ impl Header {
                 }
             }
             let _ = read.seek(SeekFrom::Start(evlr.start_of_first_evlr))?;
-            builder
-                .evlrs
-                .push(raw::Vlr::read_from(read.by_ref(), true).map(Vlr::new)?);
+            for _ in 0..evlr.number_of_evlrs {
+                builder
+                    .evlrs
+                    .push(raw::Vlr::read_from(read.by_ref(), true).map(Vlr::new)?);
+            }
         }
 
         let _ = read.seek(SeekFrom::Start(offset_to_point_data))?;
