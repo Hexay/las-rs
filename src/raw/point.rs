@@ -973,7 +973,7 @@ impl From<ScanAngle> for f32 {
 
 impl From<f32> for ScanAngle {
     fn from(n: f32) -> ScanAngle {
-        ScanAngle::Scaled((n / SCAN_ANGLE_SCALE_FACTOR) as i16)
+        ScanAngle::Scaled((n / SCAN_ANGLE_SCALE_FACTOR).round() as i16)
     }
 }
 
@@ -1151,5 +1151,13 @@ mod tests {
     fn classification() {
         assert_eq!((0, 1), Flags::ThreeByte(0, 0, 1).to_two_bytes().unwrap());
         assert!(Flags::ThreeByte(0, 0, 32).to_two_bytes().is_err());
+    }
+
+    #[test]
+    fn scaled_scan_angle_roundtrip() {
+        for n in -30_000..=30_000 {
+            let degrees = f32::from(ScanAngle::Scaled(n));
+            assert!(matches!(ScanAngle::from(degrees), ScanAngle::Scaled(m) if m == n));
+        }
     }
 }
